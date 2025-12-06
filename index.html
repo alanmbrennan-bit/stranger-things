@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8" />
+<title>Festive Quiz - Stranger Things</title>
+<style>
+body {margin:0;padding:20px;font-family:Arial,sans-serif;background:#fafafa;}
+.container {max-width:600px;margin:auto;}
+h1{text-align:center;}
+.question-block{background:white;padding:20px;margin:15px 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.options label{display:block;padding:10px;margin:5px 0;background:#eee;border-radius:6px;cursor:pointer;}
+.options input{margin-right:10px;}
+button{padding:12px 20px;font-size:16px;border:none;border-radius:8px;background:#008cff;color:white;cursor:pointer;margin-top:10px;width:100%;}
+.correct-answer{color:green;font-weight:bold;}
+.wrong-answer{color:red;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Festive Quiz - Stranger Things</h1>
+<div id="quiz"></div>
+<div id="result" style="display:none;text-align:left;"></div>
+</div>
+<script>
+const questions = [
+  {question:"What is Eleven's real name?", answers:["Jane Ives","Eliza Hopper","Maxine Mayfield","Nancy Wheeler"], correct:0},
+  {question:"Which town does Stranger Things take place in?", answers:["Hawkins","Sunnydale","Twin Peaks","Riverdale"], correct:0},
+  {question:"Who is the chief of Hawkins Police Department?", answers:["Jim Hopper","Sheriff Carter","Bob Newby","Dr. Owens"], correct:0},
+  {question:"What is the name of the parallel dimension?", answers:["The Upside Down","The Shadow Realm","The Netherworld","The Dark Zone"], correct:0},
+  {question:"Which game are Mike, Lucas, Dustin, and Will obsessed with in season 1?", answers:["Dungeons & Dragons","Monopoly","Clue","Magic: The Gathering"], correct:0},
+  {question:"Who is Will's older brother?", answers:["Jonathan","Billy","Steve","Max"], correct:0},
+  {question:"Which character is known for the phrase 'Friends don't lie'?", answers:["Eleven","Mike","Dustin","Lucas"], correct:0},
+  {question:"Which actor plays Steve Harrington?", answers:["Joe Keery","Finn Wolfhard","David Harbour","Gaten Matarazzo"], correct:0},
+  {question:"What is the name of the laboratory where Eleven was held?", answers:["Hawkins Lab","Star Labs","Brennan Institute","Westfield Lab"], correct:0},
+  {question:"Who is the Demogorgon first seen attacking?", answers:["Will Byers","Eleven","Mike","Nancy"], correct:0},
+  {question:"Which character adopts Dart, the baby Demodog?", answers:["Dustin","Lucas","Steve","Mike"], correct:0},
+  {question:"Who disappears at the beginning of season 1?", answers:["Will Byers","Eleven","Max","Billy"], correct:0},
+  {question:"Which character is a journalist?", answers:["Murray Bauman","Jim Hopper","Jonathan","Steve"], correct:0},
+  {question:"What song does the Demogorgon follow in season 2?", answers:["Should I Stay or Should I Go","Thriller","Time After Time","Africa"], correct:0},
+  {question:"Who becomes the temporary sheriff in season 3?", answers:["Hopper","Murray","Bob","Jim"], correct:0},
+  {question:"Which character is a lifeguard at the Starcourt Mall?", answers:["Billy","Steve","Jonathan","Mike"], correct:0},
+  {question:"Who sacrifices themselves in season 3 to close the gate?", answers:["Hopper","Eleven","Billy","Steve"], correct:0},
+  {question:"What type of creature is the Mind Flayer?", answers:["Shadow Monster","Demodog","Demogorgon","Vecna"], correct:0},
+  {question:"Which character has a crush on Lucas?", answers:["Max","Nancy","Eleven","Erica"], correct:0},
+  {question:"Who is Erica?", answers:["Lucas's sister","Dustin's cousin","Max's friend","Steve's sister"], correct:0},
+  {question:"Which dimension do the characters enter using Eleven's powers in season 2?", answers:["The Upside Down","The Netherworld","The Shadow Realm","The Dark Zone"], correct:0},
+  {question:"Who is the main antagonist of season 4?", answers:["Vecna","The Mind Flayer","Demogorgon","Billy"], correct:0},
+  {question:"What is Eleven's favorite food?", answers:["Eggo waffles","Pizza","Chocolate","Ice Cream"], correct:0},
+  {question:"Which character is known for curly hair and a lisp?", answers:["Dustin","Steve","Mike","Will"], correct:0},
+  {question:"What is the name of Max’s stepbrother?", answers:["Billy","Tommy","Lucas","Steve"], correct:0},
+  {question:"Which character runs a DIY arcade in season 4?", answers:["Murray","Steve","Hopper","Dustin"], correct:0},
+  {question:"Who is Jonathan Byers’ girlfriend?", answers:["Nancy Wheeler","Max","Eleven","Joyce"], correct:0},
+  {question:"What is the name of the Russian lab in season 3?", answers:["Hawkins Lab","Star Labs","Moscow Facility","Brennan Institute"], correct:0},
+  {question:"Which character has telekinesis?", answers:["Eleven","Mike","Max","Will"], correct:0},
+  {question:"Who kills Billy in season 3?", answers:["Demodog","Mind Flayer","Vecna","Demogorgon"], correct:0},
+  {question:"Which character plays the keyboard in the school band?", answers:["Will","Dustin","Mike","Lucas"], correct:0},
+  {question:"Who helps Eleven rediscover her powers in season 3?", answers:["Mike","Hopper","Max","Joyce"], correct:0},
+  {question:"Which song does the Scoops Ahoy workers sing?", answers:["The NeverEnding Story","Should I Stay or Should I Go","Africa","Thriller"], correct:0},
+  {question:"What is the name of the arcade where the kids play?", answers:["Palace Arcade","Fun Zone","Arcadia","Pixel Palace"], correct:0},
+  {question:"Who is the Hawkins High School principal?", answers:["Mr. Clarke","Mr. Byers","Mr. Wheeler","Mr. Collins"], correct:0},
+  {question:"Who is Steve Harrington’s best friend?", answers:["Robin","Billy","Dustin","Mike"], correct:0},
+  {question:"What object does Eleven use to locate people?", answers:["Compass","Radio","Mind Map","Eggos"], correct:0},
+  {question:"Which character is nicknamed 'Madmax'?", answers:["Max","Nancy","Erica","Joyce"], correct:0},
+  {question:"Who survives the season 1 school dance attack?", answers:["Mike and Eleven","Will and Jonathan","Dustin and Lucas","Steve and Nancy"], correct:0},
+  {question:"Which character is an investigative reporter in season 2?", answers:["Murray Bauman","Hopper","Steve","Jonathan"], correct:0},
+  {question:"Who has a crush on Eleven in season 1?", answers:["Mike","Lucas","Steve","Dustin"], correct:0},
+  {question:"Which character dies in season 1?", answers:["Barbara Holland","Will Byers","Billy","Bob"], correct:0},
+  {question:"Who is the leader of the Hellfire Club in season 4?", answers:["Eddie Munson","Steve Harrington","Mike Wheeler","Lucas"], correct:0},
+  {question:"Which character is a science teacher?", answers:["Mr. Clarke","Mr. Wheeler","Mr. Harrington","Dr. Owens"], correct:0},
+  {question:"What is the name of Dustin’s pet in season 2?", answers:["D’Artagnan","Benny","Scruffles","Dart"], correct:0},
+  {question:"Who is the Mind Flayer's host in season 2?", answers:["Will Byers","Billy","Steve","Mike"], correct:0},
+  {question:"Which character is known for wearing a baseball cap backwards?", answers:["Dustin","Lucas","Steve","Billy"], correct:0},
+  {question:"Which character befriends Eleven in the woods in season 1?", answers:["Mike","Lucas","Dustin","Will"], correct:0},
+  {question:"What is the name of the Hawkins Middle School?", answers:["Hawkins Middle","Hawkins Jr. High","East Hawkins School","West Hawkins School"], correct:0},
+  {question:"Who becomes mayor of Hawkins by season 4?", answers:["Mayor Kline","Hopper","Joyce","Mr. Clarke"], correct:0},
+  {question:"Who is Max’s best friend?", answers:["Lucas","Eleven","Dustin","Steve"], correct:0},
+  {question:"Which character dies at the end of season 4 volume 2?", answers:["Vecna","Billy","Hopper","Jonathan"], correct:0}
+];
+
+function shuffle(array){for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]];}return array;}
+
+let selectedQuestions=[], current=0, score=0, userAnswers=[];
+
+function pickRandomQuestions(){
+  selectedQuestions=shuffle([...questions]).slice(0,12).map(q=>{
+    const shuffledAnswers=shuffle([...q.answers]);
+    const correctIndex=shuffledAnswers.indexOf(q.answers[q.correct]);
+    return {...q, answers:shuffledAnswers, correct:correctIndex};
+  });
+  userAnswers=[];
+}
+
+function showQuestion(){
+  if(current>=selectedQuestions.length){
+    document.getElementById('quiz').style.display='none';
+    const resultDiv=document.getElementById('result');
+    resultDiv.style.display='block';
+    let resultHTML=`<h2>Quiz Complete!</h2><p>Your score: ${score} / ${selectedQuestions.length}</p><hr>`;
+    selectedQuestions.forEach((q,i)=>{
+      const userAns=userAnswers[i];
+      const correctAns=q.answers[q.correct];
+      const ansText=userAns!=null?q.answers[userAns]:'<em>Not answered</em>';
+      if(userAns===q.correct){
+        resultHTML+=`<p>${i+1}. ${q.question}<br><span class='correct-answer'>Your answer: ${ansText} ✅</span></p>`;
+      }else{
+        resultHTML+=`<p>${i+1}. ${q.question}<br><span class='wrong-answer'>Your answer: ${ansText} ❌</span><br><span class='correct-answer'>Correct answer: ${correctAns}</span></p>`;
+      }
+    });
+    resultHTML+=`<button onclick='restartQuiz()'>Play Again</button>`;
+    resultDiv.innerHTML=resultHTML;
+    return;
+  }
+  const q=selectedQuestions[current];
+  const quizDiv=document.getElementById('quiz');
+  quizDiv.style.display='block';
+  quizDiv.innerHTML=`<div class='question-block'><div class='question'>${current+1}. ${q.question}</div><div class='options'>${q.answers.map((a,i)=>`<label><input type='radio' name='q' value='${i}'>${a}</label>`).join('')}</div><button id='nextBtn'>Next</button></div>`;
+  document.getElementById('nextBtn').onclick=()=>{
+    const selected=document.querySelector('input[name=q]:checked');
+    if(selected){
+      const selectedIndex=parseInt(selected.value);
+      userAnswers.push(selectedIndex);
+      if(selectedIndex===q.correct) score++;
+      current++;
+      showQuestion();
+    }else alert('Please select an answer');
+  };
+}
+
+function restartQuiz(){current=0;score=0;pickRandomQuestions();document.getElementById('result').style.display='none';showQuestion();}
+
+restartQuiz();
+</script>
+</body>
+</html>
